@@ -5,6 +5,7 @@ const {
   formatSshTarget,
   createCommandRegistry,
   sanitizePhone,
+  createTerminalController,
 } = require("../app.js");
 
 const validConfig = () => ({
@@ -79,3 +80,77 @@ test("commands return safe structured data", () => {
   assert.deepEqual(commands.clear, { kind: "clear" });
   assert.equal(sanitizePhone("010-1234-5678"), "01012345678");
 });
+
+function createFakeNode() {
+  return {
+    textContent: "",
+    className: "",
+    hidden: true,
+    children: [],
+    attributes: {},
+    append(...nodes) {
+      this.children.push(...nodes);
+    },
+    replaceChildren() {
+      this.children = [];
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    },
+    removeAttribute(name) {
+      delete this.attributes[name];
+    },
+    scrollIntoView() {},
+    get lastElementChild() {
+      return this.children.at(-1);
+    },
+  };
+}
+
+function withFakeDocument(run) {
+  const originalDocument = global.document;
+  global.document = { createElement: () => createFakeNode() };
+  return Promise.resolve(run()).finally(() => {
+    global.document = originalDocument;
+  });
+}
+
+test("terminal start prints connection details and reveals commands", () =>
+  withFakeDocument(async () => {
+    const elements = {
+      output: createFakeNode(),
+      prompt: createFakeNode(),
+      controls: createFakeNode(),
+    };
+    const controller = createTerminalController(elements, validConfig(), {
+      typingDelay: 0,
+      lineDelay: 0,
+    });
+
+    await controller.start();
+
+    assert.equal(elements.controls.hidden, false);
+    assert.ok(elements.output.children.some((line) => line.textContent === "Authorized ✓"));
+    assert.ok(elements.output.children.some((line) => line.textContent === "김개발 & 이코딩"));
+  }));
+
+test("terminal commands run in order and clear restores the welcome", () =>
+  withFakeDocument(async () => {
+    const elements = {
+      output: createFakeNode(),
+      prompt: createFakeNode(),
+      controls: createFakeNode(),
+    };
+    const controller = createTerminalController(elements, validConfig(), {
+      typingDelay: 0,
+      lineDelay: 0,
+    });
+
+    await Promise.all([controller.execute("whoami"), controller.execute("date")]);
+    const resultText = elements.output.children.map((line) => line.textContent);
+    assert.ok(resultText.indexOf("신랑 김개발 — 평생 함께 디버깅하고 싶은 사람") < resultText.indexOf("2026년 10월 24일 토요일 오후 1:00"));
+
+    await controller.execute("clear");
+    assert.ok(elements.output.children.some((line) => line.textContent === "WELCOME TO OUR WEDDING"));
+    assert.equal(elements.controls.attributes["aria-busy"], undefined);
+  }));

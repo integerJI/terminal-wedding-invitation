@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171313">
+    <meta name="description" content="터미널에서 만나는 모바일 청첩장">
+    <title>Terminal Wedding</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="terminal" aria-label="모바일 청첩장 터미널">
+      <header class="terminal__bar" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <p>wedding — ssh</p>
+      </header>
+      <section class="terminal__viewport">
+        <div
+          id="terminal-output"
+          class="terminal__output"
+          aria-live="polite"
+          aria-atomic="false"
+        ></div>
+        <div class="terminal__input" aria-hidden="true">
+          <span class="prompt">guest@mobile ~ %</span>
+          <span id="terminal-prompt"></span><span class="cursor">▌</span>
+        </div>
+      </section>
+      <nav id="command-list" class="commands" aria-label="청첩장 명령어" hidden>
+        <button type="button" data-command="cat invitation.txt">invitation</button>
+        <button type="button" data-command="whoami">couple</button>
+        <button type="button" data-command="date">date</button>
+        <button type="button" data-command="pwd">venue</button>
+        <button type="button" data-command="open map">map</button>
+        <button type="button" data-command="contact">contact</button>
+        <button type="button" data-command="clear">clear</button>
+      </nav>
+    </main>
+    <noscript>이 청첩장은 JavaScript를 켜야 확인할 수 있습니다.</noscript>
+    <script src="wedding.config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

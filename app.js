@@ -115,11 +115,170 @@
     };
   }
 
+  function sleep(milliseconds) {
+    return milliseconds === 0
+      ? Promise.resolve()
+      : new Promise((resolve) => globalScope.setTimeout(resolve, milliseconds));
+  }
+
+  async function typeText(element, text, delay) {
+    element.textContent = "";
+
+    if (delay === 0) {
+      element.textContent = text;
+      return;
+    }
+
+    for (const character of Array.from(text)) {
+      element.textContent += character;
+      await sleep(delay);
+    }
+  }
+
+  function keepLatestLineVisible(parent) {
+    parent.lastElementChild?.scrollIntoView({ block: "nearest" });
+  }
+
+  function appendLine(parent, text, className = "") {
+    const line = document.createElement("div");
+    line.textContent = text;
+
+    if (className) {
+      line.className = className;
+    }
+
+    parent.append(line);
+    keepLatestLineVisible(parent);
+    return line;
+  }
+
+  function appendLink(parent, text, href, className) {
+    const line = document.createElement("div");
+    const link = document.createElement("a");
+    link.textContent = text;
+    link.href = href;
+    link.className = className;
+
+    if (href.startsWith("https:")) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+
+    line.append(link);
+    parent.append(line);
+    keepLatestLineVisible(parent);
+  }
+
+  function createTerminalController(elements, config, options) {
+    const commands = createCommandRegistry(config);
+    let queue = Promise.resolve();
+
+    function renderWelcome() {
+      [
+        "  .:::.   .:::.  ",
+        " :::::::.::::::: ",
+        " ::::::::::::::: ",
+        "  ':::::::::::'  ",
+        "    ':::::::'    ",
+        "      ':::'      ",
+      ].forEach((line) => appendLine(elements.output, line, "output--accent"));
+      appendLine(
+        elements.output,
+        `${config.couple.groom} & ${config.couple.bride}`,
+      );
+      appendLine(elements.output, "WELCOME TO OUR WEDDING");
+      appendLine(
+        elements.output,
+        "Choose a command to continue_",
+        "output--muted",
+      );
+    }
+
+    function renderResult(result) {
+      if (result.kind === "clear") {
+        elements.output.replaceChildren();
+        renderWelcome();
+        return;
+      }
+
+      if (result.kind === "lines") {
+        result.lines.forEach((line) => appendLine(elements.output, line));
+        return;
+      }
+
+      if (result.kind === "map") {
+        appendLink(
+          elements.output,
+          result.label,
+          result.href,
+          "output-link",
+        );
+        return;
+      }
+
+      result.contacts.forEach((contact) => {
+        appendLink(
+          elements.output,
+          `${contact.label} ${contact.name} · ${contact.phone}`,
+          `tel:${sanitizePhone(contact.phone)}`,
+          "contact-link",
+        );
+      });
+    }
+
+    async function start() {
+      const sshCommand = formatSshTarget(config.wedding.date);
+      await typeText(elements.prompt, sshCommand, options.typingDelay);
+      appendLine(
+        elements.output,
+        `guest@mobile ~ % ${sshCommand}`,
+        "output--muted",
+      );
+      elements.prompt.textContent = "";
+      await sleep(options.lineDelay);
+      appendLine(
+        elements.output,
+        "Connecting to wedding server...",
+        "output--muted",
+      );
+      await sleep(options.lineDelay);
+      appendLine(elements.output, "Authorized ✓", "output--accent");
+      await sleep(options.lineDelay);
+      renderWelcome();
+      elements.controls.hidden = false;
+    }
+
+    function execute(command) {
+      if (!commands[command]) {
+        return Promise.resolve();
+      }
+
+      queue = queue.then(async () => {
+        elements.controls.setAttribute("aria-busy", "true");
+        await typeText(elements.prompt, command, options.typingDelay);
+        appendLine(
+          elements.output,
+          `guest@mobile ~ % ${command}`,
+          "output--muted",
+        );
+        elements.prompt.textContent = "";
+        await sleep(options.lineDelay);
+        renderResult(commands[command]);
+        elements.controls.removeAttribute("aria-busy");
+      });
+
+      return queue;
+    }
+
+    return { start, execute };
+  }
+
   const api = {
     validateConfig,
     formatSshTarget,
     sanitizePhone,
     createCommandRegistry,
+    createTerminalController,
   };
 
   if (typeof module !== "undefined" && module.exports) {
@@ -127,4 +286,41 @@
   }
 
   globalScope.TerminalWedding = api;
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", () => {
+      const output = document.getElementById("terminal-output");
+      const prompt = document.getElementById("terminal-prompt");
+      const controls = document.getElementById("command-list");
+      const config = globalScope.WEDDING_CONFIG;
+      const errors = validateConfig(config);
+
+      if (errors.length > 0) {
+        errors.forEach((path) => {
+          appendLine(output, `config error: ${path}`, "output--error");
+        });
+        return;
+      }
+
+      const reducedMotion = globalScope.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const controller = createTerminalController(
+        { output, prompt, controls },
+        config,
+        reducedMotion
+          ? { typingDelay: 0, lineDelay: 0 }
+          : { typingDelay: 34, lineDelay: 180 },
+      );
+
+      controls.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-command]");
+        if (button) {
+          controller.execute(button.dataset.command);
+        }
+      });
+
+      controller.start();
+    });
+  }
 })(typeof window !== "undefined" ? window : globalThis);
