@@ -18,3 +18,11 @@ test("CSS contains small-screen and reduced-motion rules", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(css, /overflow-wrap:\s*anywhere/);
 });
+
+test("README documents the public config and GitHub Pages workflow", () => {
+  const readme = fs.readFileSync("README.md", "utf8");
+  assert.match(readme, /wedding\.config\.js/);
+  assert.match(readme, /공개/);
+  assert.match(readme, /GitHub Pages/);
+  assert.match(readme, /node --test/);
+});
