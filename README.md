@@ -31,4 +31,4 @@ GitHub 저장소의 Settings → Pages → Build and deployment에서 `Deploy fr
 
 ## 라이선스
 
-라이선스 파일을 추가하기 전까지 저작권은 저장소 소유자에게 있습니다. 공개 배포 전에 원하는 오픈소스 라이선스를 선택하세요.
+[MIT License](LICENSE)로 배포됩니다. 개인 정보만 자신의 결혼식 정보로 교체해 자유롭게 사용하고 수정할 수 있습니다.
