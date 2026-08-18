@@ -90,8 +90,13 @@
 
   function getTimingOptions(reducedMotion) {
     return reducedMotion
-      ? { typingDelay: 0, lineDelay: 0, commandPause: 0 }
-      : { typingDelay: 50, lineDelay: 180, commandPause: 400 };
+      ? { typingDelay: 0, lineDelay: 0, flashDuration: 0, commandPause: 0 }
+      : {
+          typingDelay: 50,
+          lineDelay: 180,
+          flashDuration: 160,
+          commandPause: 400,
+        };
   }
 
   function createCommandRegistry(config) {
@@ -208,6 +213,16 @@
     const commands = createCommandRegistry(config);
     let queue = Promise.resolve();
 
+    async function holdCompletedCommand() {
+      if (options.flashDuration > 0) {
+        elements.input.classList.add("terminal__input--flash");
+        await sleep(options.flashDuration);
+        elements.input.classList.remove("terminal__input--flash");
+      }
+
+      await sleep(options.commandPause);
+    }
+
     function renderWelcome() {
       [
         "  .:::.   .:::.  ",
@@ -264,6 +279,7 @@
     async function start() {
       const sshCommand = formatSshTarget(config.wedding.date);
       await typeText(elements.prompt, sshCommand, options.typingDelay);
+      await holdCompletedCommand();
       appendLine(
         elements.output,
         `guest@mobile ~ % ${sshCommand}`,
@@ -291,7 +307,7 @@
       queue = queue.then(async () => {
         elements.controls.setAttribute("aria-busy", "true");
         await typeText(elements.prompt, command, options.typingDelay);
-        await sleep(options.commandPause);
+        await holdCompletedCommand();
         appendLine(
           elements.output,
           `guest@mobile ~ % ${command}`,
@@ -326,6 +342,7 @@
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", () => {
       const output = document.getElementById("terminal-output");
+      const input = document.querySelector(".terminal__input");
       const prompt = document.getElementById("terminal-prompt");
       const controls = document.getElementById("command-list");
       const config = globalScope.WEDDING_CONFIG;
@@ -342,7 +359,7 @@
         "(prefers-reduced-motion: reduce)",
       ).matches;
       const controller = createTerminalController(
-        { output, prompt, controls },
+        { output, input, prompt, controls },
         config,
         getTimingOptions(reducedMotion),
       );

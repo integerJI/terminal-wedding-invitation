@@ -69,6 +69,7 @@ test("standard motion uses readable typing and a command pause", () => {
   assert.deepEqual(getTimingOptions(false), {
     typingDelay: 50,
     lineDelay: 180,
+    flashDuration: 160,
     commandPause: 400,
   });
 });
@@ -77,6 +78,7 @@ test("reduced motion removes every animation delay", () => {
   assert.deepEqual(getTimingOptions(true), {
     typingDelay: 0,
     lineDelay: 0,
+    flashDuration: 0,
     commandPause: 0,
   });
 });
@@ -117,12 +119,24 @@ test("commands return safe structured data", () => {
 });
 
 function createFakeNode() {
+  const classes = new Set();
   return {
     textContent: "",
     className: "",
     hidden: true,
     children: [],
     attributes: {},
+    classList: {
+      add(name) {
+        classes.add(name);
+      },
+      remove(name) {
+        classes.delete(name);
+      },
+      contains(name) {
+        return classes.has(name);
+      },
+    },
     append(...nodes) {
       this.children.push(...nodes);
     },
@@ -154,12 +168,14 @@ test("terminal start prints connection details and reveals commands", () =>
   withFakeDocument(async () => {
     const elements = {
       output: createFakeNode(),
+      input: createFakeNode(),
       prompt: createFakeNode(),
       controls: createFakeNode(),
     };
     const controller = createTerminalController(elements, validConfig(), {
       typingDelay: 0,
       lineDelay: 0,
+      flashDuration: 0,
       commandPause: 0,
     });
 
@@ -174,12 +190,14 @@ test("terminal commands run in order and clear restores the welcome", () =>
   withFakeDocument(async () => {
     const elements = {
       output: createFakeNode(),
+      input: createFakeNode(),
       prompt: createFakeNode(),
       controls: createFakeNode(),
     };
     const controller = createTerminalController(elements, validConfig(), {
       typingDelay: 0,
       lineDelay: 0,
+      flashDuration: 0,
       commandPause: 0,
     });
 
@@ -199,6 +217,7 @@ test("terminal output keeps its scroll container at the latest prompt", () =>
     scrollContainer.scrollTop = 0;
     const elements = {
       output: createFakeNode(),
+      input: createFakeNode(),
       prompt: createFakeNode(),
       controls: createFakeNode(),
     };
@@ -206,6 +225,7 @@ test("terminal output keeps its scroll container at the latest prompt", () =>
     const controller = createTerminalController(elements, validConfig(), {
       typingDelay: 0,
       lineDelay: 0,
+      flashDuration: 0,
       commandPause: 0,
     });
 
@@ -214,25 +234,74 @@ test("terminal output keeps its scroll container at the latest prompt", () =>
     assert.equal(scrollContainer.scrollTop, 1000);
   }));
 
-test("typed command remains visible during the command pause", () =>
+test("intro command flashes once before its command pause", () =>
   withFakeDocument(async () => {
     const originalSetTimeout = global.setTimeout;
-    let finishPause;
+    const timers = [];
     global.setTimeout = (callback, milliseconds) => {
-      assert.equal(milliseconds, 400);
-      finishPause = callback;
-      return 1;
+      timers.push({ callback, milliseconds });
+      return timers.length;
     };
 
     try {
       const elements = {
         output: createFakeNode(),
+        input: createFakeNode(),
         prompt: createFakeNode(),
         controls: createFakeNode(),
       };
       const controller = createTerminalController(elements, validConfig(), {
         typingDelay: 0,
         lineDelay: 0,
+        flashDuration: 160,
+        commandPause: 400,
+      });
+
+      const startup = controller.start();
+      await new Promise((resolve) => setImmediate(resolve));
+
+      assert.equal(elements.input.classList.contains("terminal__input--flash"), true);
+      assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160]);
+      assert.equal(elements.output.children.length, 0);
+
+      timers[0].callback();
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(elements.input.classList.contains("terminal__input--flash"), false);
+      assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160, 400]);
+      assert.equal(elements.output.children.length, 0);
+
+      timers[1].callback();
+      await startup;
+      assert.ok(
+        elements.output.children.some(
+          (line) => line.textContent === "Connecting to wedding server...",
+        ),
+      );
+    } finally {
+      global.setTimeout = originalSetTimeout;
+    }
+  }));
+
+test("button command flashes once before its command pause", () =>
+  withFakeDocument(async () => {
+    const originalSetTimeout = global.setTimeout;
+    const timers = [];
+    global.setTimeout = (callback, milliseconds) => {
+      timers.push({ callback, milliseconds });
+      return timers.length;
+    };
+
+    try {
+      const elements = {
+        output: createFakeNode(),
+        input: createFakeNode(),
+        prompt: createFakeNode(),
+        controls: createFakeNode(),
+      };
+      const controller = createTerminalController(elements, validConfig(), {
+        typingDelay: 0,
+        lineDelay: 0,
+        flashDuration: 160,
         commandPause: 400,
       });
 
@@ -240,9 +309,16 @@ test("typed command remains visible during the command pause", () =>
       await new Promise((resolve) => setImmediate(resolve));
 
       assert.equal(elements.prompt.textContent, "date");
+      assert.equal(elements.input.classList.contains("terminal__input--flash"), true);
+      assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160]);
       assert.equal(elements.output.children.length, 0);
 
-      finishPause();
+      timers[0].callback();
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(elements.input.classList.contains("terminal__input--flash"), false);
+      assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160, 400]);
+
+      timers[1].callback();
       await execution;
       assert.equal(elements.prompt.textContent, "");
       assert.ok(
