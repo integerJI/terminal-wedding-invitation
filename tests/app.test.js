@@ -154,3 +154,24 @@ test("terminal commands run in order and clear restores the welcome", () =>
     assert.ok(elements.output.children.some((line) => line.textContent === "WELCOME TO OUR WEDDING"));
     assert.equal(elements.controls.attributes["aria-busy"], undefined);
   }));
+
+test("terminal output keeps its scroll container at the latest prompt", () =>
+  withFakeDocument(async () => {
+    const scrollContainer = createFakeNode();
+    scrollContainer.scrollHeight = 1000;
+    scrollContainer.scrollTop = 0;
+    const elements = {
+      output: createFakeNode(),
+      prompt: createFakeNode(),
+      controls: createFakeNode(),
+    };
+    elements.output.parentElement = scrollContainer;
+    const controller = createTerminalController(elements, validConfig(), {
+      typingDelay: 0,
+      lineDelay: 0,
+    });
+
+    await controller.start();
+
+    assert.equal(scrollContainer.scrollTop, 1000);
+  }));

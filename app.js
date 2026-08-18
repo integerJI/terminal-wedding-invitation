@@ -136,6 +136,13 @@
   }
 
   function keepLatestLineVisible(parent) {
+    const scrollContainer = parent.parentElement;
+
+    if (scrollContainer) {
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      return;
+    }
+
     parent.lastElementChild?.scrollIntoView({ block: "nearest" });
   }
 
