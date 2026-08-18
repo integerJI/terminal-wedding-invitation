@@ -1,16 +1,29 @@
 # Third-Party Notices
 
-## Wedding cake-4 ASCII artwork
+## Joan G. Stark wedding ASCII artwork
 
-- Title: `wedding cake-4 w/risers between layers`
-- Creator: Joan G. Stark (`jgs`)
-- Copyright notice on the creator's site: `all ASCII artwork copyrighted ©1996-01 -- Joan G. Stark -- All Rights Reserved`
+- Work: `wedding cake-4 w/risers between layers`
+- Creator and signature: Joan G. Stark (`jgs`)
+- Date shown in the source catalog: `10/96`
+- Copyright notice published by the creator: `all ASCII artwork copyrighted ©1996-01 -- Joan G. Stark -- All Rights Reserved`
 - Original collection: <https://oldcompcz.github.io/jgs/joan_stark/wedding.html>
-- Usage guidelines: <https://oldcompcz.github.io/jgs/joan_stark/please.html>
-- Catalog reference: <https://asciiart.website/art/1637>
+- Creator's usage guidelines: <https://oldcompcz.github.io/jgs/joan_stark/please.html>
+- Additional catalog reference: <https://asciiart.website/art/1637>
 
-The creator's published guidelines state that the artwork remains copyrighted and is provided for personal, non-commercial use. The `jgs` initials must remain with the artwork, including when the artwork is altered. Financial or commercial use requires separate permission from the creator. Linking to the creator's website is an optional condition; this project records the source in this notice rather than showing a link in the invitation UI.
+### Usage conditions stated by the creator
 
-This artwork is not licensed under this project's MIT License. The MIT License applies only to the project's original code and other original material. Anyone distributing or using this project commercially should remove the artwork or obtain permission from the creator first.
+The creator's published guidelines state that the artwork remains copyrighted and is provided for personal, non-commercial use. They request that the `jgs` initials remain on the artwork. The same request applies when the artwork is altered. The creator does not permit others to financially profit from the artwork without separate permission.
 
-The web page preserves the `jgs` signature in the artwork. The configured English names and wedding date replace the sample text in the original design.
+Linking to the creator's website is described as optional. This project does not display a source link in the invitation interface, but retains the source and usage-guideline links in this notice and in the README.
+
+### Changes made in this project
+
+The original sample names and date inside the cake are replaced at runtime with the English names and wedding date configured in `wedding.config.js`. The `jgs` signature remains in the artwork.
+
+### License boundary
+
+This artwork is not licensed under this project's MIT License. The MIT License applies only to code and other original material created for this project.
+
+Anyone who forks, redistributes, monetizes, or otherwise reuses this repository is responsible for following the artwork creator's conditions. For commercial use or when the permitted scope is unclear, remove the Joan G. Stark artwork and replace it with independently licensed material, or obtain permission from the creator.
+
+This notice records the known source and published conditions for attribution purposes. It is not legal advice and does not guarantee that a particular use is lawful.
