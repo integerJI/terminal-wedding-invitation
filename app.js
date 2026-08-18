@@ -215,9 +215,9 @@
 
     async function holdCompletedCommand() {
       if (options.flashDuration > 0) {
-        elements.input.classList.add("terminal__input--flash");
+        elements.prompt.classList.add("terminal-prompt--flash");
         await sleep(options.flashDuration);
-        elements.input.classList.remove("terminal__input--flash");
+        elements.prompt.classList.remove("terminal-prompt--flash");
       }
 
       await sleep(options.commandPause);
@@ -239,16 +239,11 @@
         "  //)^(\\\\//:\\\\",
         " /(/&@&\\)\\|~|/",
         "/ /-~`~-\\ |||",
-        "jgs `/       \\|||",
+        "    `/       \\|||",
         "    `----------'--",
+        "                 jgs",
       ].join("\n");
       appendLine(elements.output, weddingCoupleArt, "ascii-couple");
-      appendLink(
-        elements.output,
-        "ASCII art: Joan G. Stark (jgs)",
-        "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
-        "art-credit",
-      );
       appendLine(
         elements.output,
         `${config.couple.groom} & ${config.couple.bride}`,
@@ -258,6 +253,12 @@
         elements.output,
         "Choose a command to continue_",
         "output--muted",
+      );
+      appendLink(
+        elements.output,
+        "ASCII art: Joan G. Stark (jgs)",
+        "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
+        "art-credit",
       );
     }
 
@@ -359,7 +360,6 @@
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", () => {
       const output = document.getElementById("terminal-output");
-      const input = document.querySelector(".terminal__input");
       const prompt = document.getElementById("terminal-prompt");
       const controls = document.getElementById("command-list");
       const config = globalScope.WEDDING_CONFIG;
@@ -376,7 +376,7 @@
         "(prefers-reduced-motion: reduce)",
       ).matches;
       const controller = createTerminalController(
-        { output, input, prompt, controls },
+        { output, prompt, controls },
         config,
         getTimingOptions(reducedMotion),
       );

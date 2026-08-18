@@ -209,15 +209,29 @@ test("welcome renders the signed wedding artwork with its source link", () =>
     assert.ok(artwork, "signed wedding artwork should be rendered");
     assert.ok(artwork.textContent.includes("mMm"));
     assert.ok(artwork.textContent.includes("_[_]_"));
-    assert.ok(artwork.textContent.includes("jgs"));
+    const artworkLines = artwork.textContent.split("\n");
+    assert.equal(artworkLines.at(-1).trim(), "jgs");
+    assert.equal(artworkLines.at(-2), "    `----------'--");
+    assert.ok(
+      !artworkLines.slice(0, -1).some((line) => line.includes("jgs")),
+      "the signature should not interrupt the couple artwork",
+    );
 
-    const credit = elements.output.children
-      .flatMap((line) => line.children)
-      .find((child) => child.className === "art-credit");
+    const creditLineIndex = elements.output.children.findIndex((line) =>
+      line.children.some((child) => child.className === "art-credit"),
+    );
+    const welcomeHintIndex = elements.output.children.findIndex(
+      (line) => line.textContent === "Choose a command to continue_",
+    );
+    const credit = elements.output.children[creditLineIndex].children[0];
     assert.equal(credit.textContent, "ASCII art: Joan G. Stark (jgs)");
     assert.equal(
       credit.href,
       "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
+    );
+    assert.ok(
+      creditLineIndex > welcomeHintIndex,
+      "the source link should stay at the bottom of the welcome block",
     );
   }));
 
@@ -295,13 +309,14 @@ test("intro command flashes once before its command pause", () =>
       const startup = controller.start();
       await new Promise((resolve) => setImmediate(resolve));
 
-      assert.equal(elements.input.classList.contains("terminal__input--flash"), true);
+      assert.equal(elements.prompt.classList.contains("terminal-prompt--flash"), true);
+      assert.equal(elements.input.classList.contains("terminal-prompt--flash"), false);
       assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160]);
       assert.equal(elements.output.children.length, 0);
 
       timers[0].callback();
       await new Promise((resolve) => setImmediate(resolve));
-      assert.equal(elements.input.classList.contains("terminal__input--flash"), false);
+      assert.equal(elements.prompt.classList.contains("terminal-prompt--flash"), false);
       assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160, 400]);
       assert.equal(elements.output.children.length, 0);
 
@@ -344,13 +359,14 @@ test("button command flashes once before its command pause", () =>
       await new Promise((resolve) => setImmediate(resolve));
 
       assert.equal(elements.prompt.textContent, "date");
-      assert.equal(elements.input.classList.contains("terminal__input--flash"), true);
+      assert.equal(elements.prompt.classList.contains("terminal-prompt--flash"), true);
+      assert.equal(elements.input.classList.contains("terminal-prompt--flash"), false);
       assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160]);
       assert.equal(elements.output.children.length, 0);
 
       timers[0].callback();
       await new Promise((resolve) => setImmediate(resolve));
-      assert.equal(elements.input.classList.contains("terminal__input--flash"), false);
+      assert.equal(elements.prompt.classList.contains("terminal-prompt--flash"), false);
       assert.deepEqual(timers.map(({ milliseconds }) => milliseconds), [160, 400]);
 
       timers[1].callback();
