@@ -2,6 +2,8 @@ window.WEDDING_CONFIG = {
   couple: {
     groom: "김개발",
     bride: "이코딩",
+    groomEnglish: "DEV KIM",
+    brideEnglish: "CODING LEE",
     groomIntro: "평생 함께 디버깅하고 싶은 사람",
     brideIntro: "매일을 함께 배포하고 싶은 사람",
   },

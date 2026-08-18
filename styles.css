@@ -117,21 +117,15 @@ a {
   color: var(--error);
 }
 
-.ascii-couple {
-  display: inline-block;
+.ascii-cake {
+  display: block;
+  width: max-content;
   margin: 0.55rem 0 0.2rem;
   color: var(--rose);
-  font-size: clamp(0.72rem, 3.4vw, 0.9rem);
-  line-height: 1.2;
+  font-size: clamp(0.38rem, 1.65vw, 0.65rem);
+  line-height: 1.1;
+  white-space: pre;
   animation: couple-bounce 1s steps(1, end) infinite;
-}
-
-.art-credit {
-  display: inline-block;
-  margin-bottom: 0.55rem;
-  color: var(--muted);
-  font-size: 0.7rem;
-  text-underline-offset: 3px;
 }
 
 .cursor {
@@ -234,7 +228,7 @@ noscript {
     animation-iteration-count: 1 !important;
   }
 
-  .ascii-couple {
+  .ascii-cake {
     animation: none;
   }
 }

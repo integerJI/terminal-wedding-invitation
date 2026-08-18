@@ -13,6 +13,8 @@ const validConfig = () => ({
   couple: {
     groom: "김개발",
     bride: "이코딩",
+    groomEnglish: "DEV KIM",
+    brideEnglish: "CODING LEE",
     groomIntro: "평생 함께 디버깅하고 싶은 사람",
     brideIntro: "매일을 함께 배포하고 싶은 사람",
   },
@@ -43,10 +45,12 @@ test("valid configuration has no errors", () => {
 test("invalid configuration names exact paths", () => {
   const config = validConfig();
   config.couple.bride = "";
+  config.couple.groomEnglish = "";
   config.wedding.date = "not-a-date";
   config.wedding.mapUrl = "javascript:alert(1)";
   assert.deepEqual(validateConfig(config), [
     "couple.bride",
+    "couple.groomEnglish",
     "wedding.date",
     "wedding.mapUrl",
   ]);
@@ -186,7 +190,7 @@ test("terminal start prints connection details and reveals commands", () =>
     assert.ok(elements.output.children.some((line) => line.textContent === "김개발 & 이코딩"));
   }));
 
-test("welcome renders the signed wedding artwork with its source link", () =>
+test("welcome renders the configured signed wedding cake without a source link", () =>
   withFakeDocument(async () => {
     const elements = {
       output: createFakeNode(),
@@ -204,34 +208,30 @@ test("welcome renders the signed wedding artwork with its source link", () =>
     await controller.start();
 
     const artwork = elements.output.children.find(
-      (line) => line.className === "ascii-couple",
+      (line) => line.className === "ascii-cake",
     );
-    assert.ok(artwork, "signed wedding artwork should be rendered");
+    assert.ok(artwork, "signed wedding cake should be rendered");
     assert.ok(artwork.textContent.includes("mMm"));
     assert.ok(artwork.textContent.includes("_[_]_"));
-    const artworkLines = artwork.textContent.split("\n");
-    assert.equal(artworkLines.at(-1).trim(), "jgs");
-    assert.equal(artworkLines.at(-2), "    `----------'--");
-    assert.ok(
-      !artworkLines.slice(0, -1).some((line) => line.includes("jgs")),
-      "the signature should not interrupt the couple artwork",
-    );
-
-    const creditLineIndex = elements.output.children.findIndex((line) =>
-      line.children.some((child) => child.className === "art-credit"),
-    );
-    const welcomeHintIndex = elements.output.children.findIndex(
-      (line) => line.textContent === "Choose a command to continue_",
-    );
-    const credit = elements.output.children[creditLineIndex].children[0];
-    assert.equal(credit.textContent, "ASCII art: Joan G. Stark (jgs)");
+    assert.ok(artwork.textContent.includes("DEV KIM & CODING LEE"));
+    assert.ok(artwork.textContent.includes("October 24th"));
+    assert.ok(artwork.textContent.includes("jgs }"));
     assert.equal(
-      credit.href,
-      "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
+      elements.output.children.some((line) => line.textContent.includes(".::.")),
+      false,
+      "the standalone heart should be removed",
     );
-    assert.ok(
-      creditLineIndex > welcomeHintIndex,
-      "the source link should stay at the bottom of the welcome block",
+    assert.equal(
+      elements.output.children.some((line) => line.className === "ascii-couple"),
+      false,
+      "the compact couple artwork should be removed",
+    );
+    assert.equal(
+      elements.output.children.some((line) =>
+        line.children.some((child) => child.className === "art-credit"),
+      ),
+      false,
+      "the optional source link should not be rendered",
     );
   }));
 

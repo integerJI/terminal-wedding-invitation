@@ -18,6 +18,8 @@
     const requiredText = [
       ["couple.groom", config?.couple?.groom],
       ["couple.bride", config?.couple?.bride],
+      ["couple.groomEnglish", config?.couple?.groomEnglish],
+      ["couple.brideEnglish", config?.couple?.brideEnglish],
       ["couple.groomIntro", config?.couple?.groomIntro],
       ["couple.brideIntro", config?.couple?.brideIntro],
       ["wedding.venue", config?.wedding?.venue],
@@ -86,6 +88,84 @@
 
   function sanitizePhone(phone) {
     return phone.replace(/[^+\d]/g, "");
+  }
+
+  function centerText(text, width) {
+    const safeText = text.slice(0, width);
+    const remaining = width - safeText.length;
+    const left = Math.floor(remaining / 2);
+    return `${" ".repeat(left)}${safeText}${" ".repeat(remaining - left)}`;
+  }
+
+  function formatCakeDate(dateText) {
+    const date = new Date(dateText);
+    const month = new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      timeZone: "Asia/Seoul",
+    }).format(date);
+    const day = Number(
+      new Intl.DateTimeFormat("en-US", {
+        day: "numeric",
+        timeZone: "Asia/Seoul",
+      }).format(date),
+    );
+    const remainder = day % 100;
+    const suffix =
+      remainder >= 11 && remainder <= 13
+        ? "th"
+        : { 1: "st", 2: "nd", 3: "rd" }[day % 10] || "th";
+    return `${month} ${day}${suffix}`;
+  }
+
+  function buildWeddingCakeArt(config) {
+    const couple = `${config.couple.groomEnglish.toUpperCase()} & ${config.couple.brideEnglish.toUpperCase()}`;
+    const date = formatCakeDate(config.wedding.date);
+
+    return [
+      ">> wedding cake-4 w/risers between layers << 10/96",
+      "- bride and groom have eyes too !<",
+      "                                        _",
+      "                                 mMm  _[_]_",
+      '                                /(")\\  (")',
+      "                               //)^(\\\\//:\\\\",
+      "                              /(/&@&\\)\\|~|/",
+      "                             / /-~`~-\\ |||",
+      "                             `/       \\|||",
+      "                             `----------'--",
+      "                      ()@()@()@()@()@()@()@()@()@()",
+      "                       }                         {",
+      `                       }${centerText(couple, 25)}{`,
+      "                       }                         {",
+      `                       }${centerText(date, 25)}{`,
+      "                       }                         {",
+      "                      ()@()@()@()@()@()@()@()@()@()",
+      "                             ))))))>*<((((((",
+      "                ()@()@()@()@()@()@()@()@()@()@()@()@()@()",
+      "                 }         _  _           _  _         {",
+      "                 }        ( \\/ )         ( \\/ )        {",
+      "                 }         \\  /           \\  /         {",
+      "                 }          \\/             \\/          {",
+      "                 }                                     {",
+      "                ()@()@()@()@()@()@()@()@()@()@()@()@()@()",
+      "                          )))))))))>*<(((((((((",
+      "          ()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()",
+      "           }    _____              __       __               {",
+      "           }   (  /__)            (  )  /  /  )              {",
+      "           }     /  \\  _  ,  -/-    /  /  / . ,   /_  _  ,   {",
+      "           }    /   /_(/_/_)_/_    /  /  /_/_/_)_/ (_(/_/_)_ {",
+      "           } (_/___/              (__/__/                    {",
+      "           }                                                 {",
+      "          ()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()",
+      "                       ))))))))))))>*<((((((((((((",
+      "    ()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()",
+      "     }      ___                                                    {",
+      "     }     /  /)                           _                       {",
+      "     }    /   `_,_,_,  _, ,_   __, -/-    // __, -/-. _,_,_,  ,    {",
+      "     }   /    (_) / (_(_/_/ (_(_/(_/_(_/_(/_(_/(_/_/_(_) / (_/_)_  {",
+      "     }  (___)         _/_                                          {",
+      " jgs }               (/                                            {",
+      "    ()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()@()",
+    ].join("\n");
   }
 
   function getTimingOptions(reducedMotion) {
@@ -224,26 +304,7 @@
     }
 
     function renderWelcome() {
-      [
-        "  .:::.   .:::.  ",
-        " :::::::.::::::: ",
-        " ::::::::::::::: ",
-        "  ':::::::::::'  ",
-        "    ':::::::'    ",
-        "      ':::'      ",
-      ].forEach((line) => appendLine(elements.output, line, "output--accent"));
-      const weddingCoupleArt = [
-        "           _",
-        "    mMm  _[_]_",
-        '   /(")\\  (")',
-        "  //)^(\\\\//:\\\\",
-        " /(/&@&\\)\\|~|/",
-        "/ /-~`~-\\ |||",
-        "    `/       \\|||",
-        "    `----------'--",
-        "                 jgs",
-      ].join("\n");
-      appendLine(elements.output, weddingCoupleArt, "ascii-couple");
+      appendLine(elements.output, buildWeddingCakeArt(config), "ascii-cake");
       appendLine(
         elements.output,
         `${config.couple.groom} & ${config.couple.bride}`,
@@ -253,12 +314,6 @@
         elements.output,
         "Choose a command to continue_",
         "output--muted",
-      );
-      appendLink(
-        elements.output,
-        "ASCII art: Joan G. Stark (jgs)",
-        "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
-        "art-credit",
       );
     }
 
@@ -346,6 +401,8 @@
     validateConfig,
     formatSshTarget,
     sanitizePhone,
+    formatCakeDate,
+    buildWeddingCakeArt,
     getTimingOptions,
     createCommandRegistry,
     createTerminalController,
