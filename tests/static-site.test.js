@@ -25,4 +25,5 @@ test("README documents the public config and GitHub Pages workflow", () => {
   assert.match(readme, /공개/);
   assert.match(readme, /GitHub Pages/);
   assert.match(readme, /node --test/);
+  assert.match(readme, /main.*master|master.*main/);
 });

@@ -23,7 +23,7 @@ GitHub Pages와 `wedding.config.js`의 내용은 모두 공개됩니다. 공개�
 
 ## GitHub Pages 배포
 
-GitHub 저장소의 Settings → Pages → Build and deployment에서 `Deploy from a branch`를 선택하고, `main` 브랜치의 `/ (root)`를 저장합니다. 표시된 공개 주소에서 청첩장을 확인합니다.
+GitHub 저장소의 Settings → Pages → Build and deployment에서 `Deploy from a branch`를 선택하고, 기본 브랜치(`main` 또는 `master`)의 `/ (root)`를 저장합니다. 표시된 공개 주소에서 청첩장을 확인합니다.
 
 ## 명령어
 
