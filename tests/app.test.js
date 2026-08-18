@@ -6,6 +6,7 @@ const {
   createCommandRegistry,
   sanitizePhone,
   createTerminalController,
+  getTimingOptions,
 } = require("../app.js");
 
 const validConfig = () => ({
@@ -52,6 +53,22 @@ test("SSH target is derived from the configured local date", () => {
     formatSshTarget("2026-10-24T13:00:00+09:00"),
     "ssh wedding@2026.10.24",
   );
+});
+
+test("standard motion uses readable typing and a command pause", () => {
+  assert.deepEqual(getTimingOptions(false), {
+    typingDelay: 50,
+    lineDelay: 180,
+    commandPause: 400,
+  });
+});
+
+test("reduced motion removes every animation delay", () => {
+  assert.deepEqual(getTimingOptions(true), {
+    typingDelay: 0,
+    lineDelay: 0,
+    commandPause: 0,
+  });
 });
 
 test("command registry exposes only the approved commands", () => {
@@ -125,6 +142,7 @@ test("terminal start prints connection details and reveals commands", () =>
     const controller = createTerminalController(elements, validConfig(), {
       typingDelay: 0,
       lineDelay: 0,
+      commandPause: 0,
     });
 
     await controller.start();
@@ -144,6 +162,7 @@ test("terminal commands run in order and clear restores the welcome", () =>
     const controller = createTerminalController(elements, validConfig(), {
       typingDelay: 0,
       lineDelay: 0,
+      commandPause: 0,
     });
 
     await Promise.all([controller.execute("whoami"), controller.execute("date")]);
@@ -169,9 +188,51 @@ test("terminal output keeps its scroll container at the latest prompt", () =>
     const controller = createTerminalController(elements, validConfig(), {
       typingDelay: 0,
       lineDelay: 0,
+      commandPause: 0,
     });
 
     await controller.start();
 
     assert.equal(scrollContainer.scrollTop, 1000);
+  }));
+
+test("typed command remains visible during the command pause", () =>
+  withFakeDocument(async () => {
+    const originalSetTimeout = global.setTimeout;
+    let finishPause;
+    global.setTimeout = (callback, milliseconds) => {
+      assert.equal(milliseconds, 400);
+      finishPause = callback;
+      return 1;
+    };
+
+    try {
+      const elements = {
+        output: createFakeNode(),
+        prompt: createFakeNode(),
+        controls: createFakeNode(),
+      };
+      const controller = createTerminalController(elements, validConfig(), {
+        typingDelay: 0,
+        lineDelay: 0,
+        commandPause: 400,
+      });
+
+      const execution = controller.execute("date");
+      await new Promise((resolve) => setImmediate(resolve));
+
+      assert.equal(elements.prompt.textContent, "date");
+      assert.equal(elements.output.children.length, 0);
+
+      finishPause();
+      await execution;
+      assert.equal(elements.prompt.textContent, "");
+      assert.ok(
+        elements.output.children.some(
+          (line) => line.textContent === "guest@mobile ~ % date",
+        ),
+      );
+    } finally {
+      global.setTimeout = originalSetTimeout;
+    }
   }));

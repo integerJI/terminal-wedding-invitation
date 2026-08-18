@@ -73,6 +73,12 @@
     return phone.replace(/[^+\d]/g, "");
   }
 
+  function getTimingOptions(reducedMotion) {
+    return reducedMotion
+      ? { typingDelay: 0, lineDelay: 0, commandPause: 0 }
+      : { typingDelay: 50, lineDelay: 180, commandPause: 400 };
+  }
+
   function createCommandRegistry(config) {
     const weddingDate = new Intl.DateTimeFormat("ko-KR", {
       dateStyle: "full",
@@ -263,13 +269,13 @@
       queue = queue.then(async () => {
         elements.controls.setAttribute("aria-busy", "true");
         await typeText(elements.prompt, command, options.typingDelay);
+        await sleep(options.commandPause);
         appendLine(
           elements.output,
           `guest@mobile ~ % ${command}`,
           "output--muted",
         );
         elements.prompt.textContent = "";
-        await sleep(options.lineDelay);
         renderResult(commands[command]);
         elements.controls.removeAttribute("aria-busy");
       });
@@ -284,6 +290,7 @@
     validateConfig,
     formatSshTarget,
     sanitizePhone,
+    getTimingOptions,
     createCommandRegistry,
     createTerminalController,
   };
@@ -315,9 +322,7 @@
       const controller = createTerminalController(
         { output, prompt, controls },
         config,
-        reducedMotion
-          ? { typingDelay: 0, lineDelay: 0 }
-          : { typingDelay: 34, lineDelay: 180 },
+        getTimingOptions(reducedMotion),
       );
 
       controls.addEventListener("click", (event) => {

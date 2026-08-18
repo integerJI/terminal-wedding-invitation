@@ -89,8 +89,12 @@ a {
 
 .terminal__input {
   display: flex;
+  flex: none;
   gap: 0.55rem;
   min-height: 1.7em;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
   line-height: 1.7;
 }
 
