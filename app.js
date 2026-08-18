@@ -232,6 +232,23 @@
         "    ':::::::'    ",
         "      ':::'      ",
       ].forEach((line) => appendLine(elements.output, line, "output--accent"));
+      const weddingCoupleArt = [
+        "           _",
+        "    mMm  _[_]_",
+        '   /(")\\  (")',
+        "  //)^(\\\\//:\\\\",
+        " /(/&@&\\)\\|~|/",
+        "/ /-~`~-\\ |||",
+        "jgs `/       \\|||",
+        "    `----------'--",
+      ].join("\n");
+      appendLine(elements.output, weddingCoupleArt, "ascii-couple");
+      appendLink(
+        elements.output,
+        "ASCII art: Joan G. Stark (jgs)",
+        "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
+        "art-credit",
+      );
       appendLine(
         elements.output,
         `${config.couple.groom} & ${config.couple.bride}`,

@@ -31,4 +31,6 @@ GitHub 저장소의 Settings → Pages → Build and deployment에서 `Deploy fr
 
 ## 라이선스
 
-[MIT License](LICENSE)로 배포됩니다. 개인 정보만 자신의 결혼식 정보로 교체해 자유롭게 사용하고 수정할 수 있습니다.
+프로젝트의 자체 제작 코드는 [MIT License](LICENSE)로 배포됩니다. 인트로의 신랑·신부 ASCII 아트는 Joan G. Stark의 별도 저작물이며 MIT 적용 대상이 아닙니다. 작가가 공개한 조건에 따라 `jgs` 서명을 유지한 개인·비상업적 사용만 허용됩니다. 상업적으로 이용하거나 재배포 조건이 불분명하다면 해당 도안을 제거하거나 작가의 별도 허락을 받으세요.
+
+작품명, 원작자, 원문 출처와 사용 조건은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리했습니다.

@@ -11,7 +11,7 @@ The project deliberately avoids a backend, build tool, photographs, and a config
 Use the approved **Soft Rose** direction:
 
 - Near-black warm background and warm ivory terminal text.
-- Rose is an accent for the ASCII heart, active command, and small status details.
+- Rose is an accent for the ASCII heart, attributed wedding-couple artwork, active command, and small status details.
 - Monospace typography throughout.
 - No CRT distortion, matrix rain, or continuous decorative animation.
 - Layout targets mobile screens first and expands into a centered terminal window on larger screens.
@@ -21,12 +21,14 @@ Use the approved **Soft Rose** direction:
 1. Show an empty terminal with a blinking cursor.
 2. Type an SSH-style command derived from the configured wedding date, for example `ssh wedding@2026.10.24`.
 3. Print brief connection messages such as `Connecting...` and `Authorized`.
-4. Print an ASCII heart, the couple's names, and a short welcome message.
+4. Print an ASCII heart, the attributed wedding-couple artwork, the couple's names, and a short welcome message.
 5. Enable the command buttons.
 
 The sequence runs once on initial load. Visitors do not need to type. Selecting a command button visually types that command into the prompt and then prints its result. Commands execute sequentially so animations and output cannot overlap.
 
 When the operating system requests reduced motion, all text appears immediately and the interface remains fully usable.
+
+The wedding-couple artwork remains signed `jgs`, links to Joan G. Stark's source page, and follows the separate personal, non-commercial conditions documented in `THIRD_PARTY_NOTICES.md`. It is not covered by the project's MIT license.
 
 ## Commands
 

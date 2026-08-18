@@ -186,6 +186,41 @@ test("terminal start prints connection details and reveals commands", () =>
     assert.ok(elements.output.children.some((line) => line.textContent === "김개발 & 이코딩"));
   }));
 
+test("welcome renders the signed wedding artwork with its source link", () =>
+  withFakeDocument(async () => {
+    const elements = {
+      output: createFakeNode(),
+      input: createFakeNode(),
+      prompt: createFakeNode(),
+      controls: createFakeNode(),
+    };
+    const controller = createTerminalController(elements, validConfig(), {
+      typingDelay: 0,
+      lineDelay: 0,
+      flashDuration: 0,
+      commandPause: 0,
+    });
+
+    await controller.start();
+
+    const artwork = elements.output.children.find(
+      (line) => line.className === "ascii-couple",
+    );
+    assert.ok(artwork, "signed wedding artwork should be rendered");
+    assert.ok(artwork.textContent.includes("mMm"));
+    assert.ok(artwork.textContent.includes("_[_]_"));
+    assert.ok(artwork.textContent.includes("jgs"));
+
+    const credit = elements.output.children
+      .flatMap((line) => line.children)
+      .find((child) => child.className === "art-credit");
+    assert.equal(credit.textContent, "ASCII art: Joan G. Stark (jgs)");
+    assert.equal(
+      credit.href,
+      "https://oldcompcz.github.io/jgs/joan_stark/wedding.html",
+    );
+  }));
+
 test("terminal commands run in order and clear restores the welcome", () =>
   withFakeDocument(async () => {
     const elements = {

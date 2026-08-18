@@ -116,6 +116,23 @@ a {
   color: var(--error);
 }
 
+.ascii-couple {
+  display: inline-block;
+  margin: 0.55rem 0 0.2rem;
+  color: var(--rose);
+  font-size: clamp(0.72rem, 3.4vw, 0.9rem);
+  line-height: 1.2;
+  animation: couple-bounce 1s steps(1, end) infinite;
+}
+
+.art-credit {
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-underline-offset: 3px;
+}
+
 .cursor {
   color: var(--rose);
   animation: blink 1s steps(1) infinite;
@@ -182,6 +199,12 @@ noscript {
   }
 }
 
+@keyframes couple-bounce {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
 @media (min-width: 600px) {
   .commands {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -208,5 +231,9 @@ noscript {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .ascii-couple {
+    animation: none;
   }
 }
