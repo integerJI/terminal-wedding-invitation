@@ -61,6 +61,21 @@
       });
     }
 
+    if (!Array.isArray(config?.accounts) || config.accounts.length === 0) {
+      invalid.push("accounts");
+    } else {
+      config.accounts.forEach((account, index) => {
+        if (
+          !isText(account?.label) ||
+          !isText(account?.bank) ||
+          !isText(account?.number) ||
+          !isText(account?.holder)
+        ) {
+          invalid.push(`accounts.${index}`);
+        }
+      });
+    }
+
     return invalid;
   }
 
@@ -114,6 +129,13 @@
       contact: {
         kind: "contacts",
         contacts: config.contacts.map((contact) => ({ ...contact })),
+      },
+      "cat account.txt": {
+        kind: "lines",
+        lines: config.accounts.map(
+          (account) =>
+            `${account.label} · ${account.bank} ${account.number} · ${account.holder}`,
+        ),
       },
       clear: {
         kind: "clear",

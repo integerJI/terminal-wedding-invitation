@@ -5,7 +5,7 @@
 ## 빠른 시작
 
 1. 저장소를 Fork하거나 다운로드합니다.
-2. `wedding.config.js`의 이름, 소개, 날짜, 장소, 지도 링크, 연락처를 수정합니다.
+2. `wedding.config.js`의 이름, 소개, 날짜, 장소, 지도 링크, 연락처, 계좌 정보를 수정합니다.
 3. `index.html`을 열어 내용을 확인합니다.
 4. 저장소의 Settings → Pages에서 배포 브랜치를 선택합니다.
 
@@ -15,7 +15,7 @@
 
 ## 개인정보 주의
 
-GitHub Pages와 `wedding.config.js`의 내용은 모두 공개됩니다. 공개에 동의한 이름, 주소, 전화번호만 입력하세요. 이 프로젝트는 계좌 정보를 요구하거나 저장하지 않습니다.
+GitHub Pages와 `wedding.config.js`의 내용은 모두 공개됩니다. 이름, 주소, 전화번호, 계좌번호에는 공개에 동의한 정보만 입력하세요. 예제 값은 가짜 데이터이므로 배포 전에 반드시 확인하세요.
 
 ## 로컬 확인과 테스트
 
@@ -27,7 +27,7 @@ GitHub 저장소의 Settings → Pages → Build and deployment에서 `Deploy fr
 
 ## 명령어
 
-`cat invitation.txt`, `whoami`, `date`, `pwd`, `open map`, `contact`, `clear`를 화면 버튼으로 실행할 수 있습니다.
+`cat invitation.txt`, `whoami`, `date`, `pwd`, `open map`, `contact`, `cat account.txt`, `clear`를 화면 버튼으로 실행할 수 있습니다.
 
 ## 라이선스
 

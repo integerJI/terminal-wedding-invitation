@@ -19,4 +19,8 @@ window.WEDDING_CONFIG = {
     { label: "신랑", name: "김개발", phone: "010-1234-5678" },
     { label: "신부", name: "이코딩", phone: "010-9876-5432" },
   ],
+  accounts: [
+    { label: "신랑", bank: "오픈은행", number: "000-0000-0000", holder: "김개발" },
+    { label: "신부", bank: "코드은행", number: "111-1111-1111", holder: "이코딩" },
+  ],
 };

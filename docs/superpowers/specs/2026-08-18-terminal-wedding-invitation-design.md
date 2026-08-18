@@ -4,7 +4,7 @@
 
 Build a mobile-first, open-source wedding invitation that feels like connecting to a remote server and exploring a terminal. A new user customizes one JavaScript configuration file and deploys the static files directly to GitHub Pages.
 
-The project deliberately avoids a backend, build tool, account information, photographs, and a configuration UI.
+The project deliberately avoids a backend, build tool, photographs, and a configuration UI.
 
 ## Visual Direction
 
@@ -40,9 +40,8 @@ The MVP provides exactly these commands:
 | `pwd` | Venue name and street address |
 | `open map` | Prints and opens the configured map link in a new tab |
 | `contact` | Bride and groom contact links using `tel:` |
+| `cat account.txt` | Bride and groom bank account information as plain text |
 | `clear` | Clears command history and restores the welcome block |
-
-Bank account information is not supported.
 
 ## Project Structure
 
@@ -77,6 +76,10 @@ window.WEDDING_CONFIG = {
   contacts: [
     { label: "신랑", name: "김개발", phone: "010-0000-0000" },
     { label: "신부", name: "이코딩", phone: "010-0000-0000" }
+  ],
+  accounts: [
+    { label: "신랑", bank: "오픈은행", number: "000-0000-0000", holder: "김개발" },
+    { label: "신부", bank: "코드은행", number: "111-1111-1111", holder: "이코딩" }
   ]
 };
 ```
@@ -85,7 +88,7 @@ All configuration is public because GitHub Pages serves static source files. The
 
 ## Data and Error Flow
 
-On startup, `app.js` validates the configuration before beginning the animation. It requires couple names, a valid date, venue, address, map URL, at least one invitation line, and valid contact entries.
+On startup, `app.js` validates the configuration before beginning the animation. It requires couple names, a valid date, venue, address, map URL, at least one invitation line, and valid contact and account entries.
 
 Valid data is converted into safe DOM text nodes. Configuration values are never inserted as raw HTML. External actions use explicit anchors: `tel:` for phone calls and an `https:` map URL with safe new-tab attributes.
 
@@ -115,7 +118,7 @@ Keep verification proportional to this dependency-free MVP:
 ## Out of Scope
 
 - Free-form terminal input, command history, or autocomplete.
-- Bank account or gift-payment information.
+- Account-copy actions or gift-payment links.
 - Photos, gallery, background music, RSVP collection, analytics, or a backend.
 - A web-based configuration form or generated download.
 - xterm.js, React, Vite, or another framework/build system.

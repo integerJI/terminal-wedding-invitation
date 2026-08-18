@@ -30,6 +30,10 @@ const validConfig = () => ({
     { label: "신랑", name: "김개발", phone: "010-1234-5678" },
     { label: "신부", name: "이코딩", phone: "010-9876-5432" },
   ],
+  accounts: [
+    { label: "신랑", bank: "오픈은행", number: "000-0000-0000", holder: "김개발" },
+    { label: "신부", bank: "코드은행", number: "111-1111-1111", holder: "이코딩" },
+  ],
 });
 
 test("valid configuration has no errors", () => {
@@ -46,6 +50,12 @@ test("invalid configuration names exact paths", () => {
     "wedding.date",
     "wedding.mapUrl",
   ]);
+});
+
+test("invalid account configuration names exact paths", () => {
+  const config = validConfig();
+  config.accounts[0].holder = "";
+  assert.deepEqual(validateConfig(config), ["accounts.0"]);
 });
 
 test("SSH target is derived from the configured local date", () => {
@@ -79,6 +89,7 @@ test("command registry exposes only the approved commands", () => {
     "pwd",
     "open map",
     "contact",
+    "cat account.txt",
     "clear",
   ]);
 });
@@ -93,6 +104,13 @@ test("commands return safe structured data", () => {
     kind: "map",
     label: "네이버 지도에서 열기",
     href: "https://map.naver.com/",
+  });
+  assert.deepEqual(commands["cat account.txt"], {
+    kind: "lines",
+    lines: [
+      "신랑 · 오픈은행 000-0000-0000 · 김개발",
+      "신부 · 코드은행 111-1111-1111 · 이코딩",
+    ],
   });
   assert.deepEqual(commands.clear, { kind: "clear" });
   assert.equal(sanitizePhone("010-1234-5678"), "01012345678");
